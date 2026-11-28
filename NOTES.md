@@ -32,6 +32,12 @@
 
 **Tech:** Flask, plain SQL with `psycopg`, `schema.sql`, `.env.example`, and a README with setup steps and `curl` examples.
 
+## Plan change: simple frontend
+
+The original plan said "No frontend". I changed this and added one HTML page (`static/index.html`)
+served by Flask at `/`. It uses plain JavaScript `fetch` calls to the same JSON API. No React or new tools.
+The original backend-only version is saved as the git tag `v0-generated`. React replaces this page in Week 3.
+
 ## Review notes
 
 (Read the generated code and write down anything that looks wrong, unclear, or risky. Watch for slop, drift, and hallucination.)

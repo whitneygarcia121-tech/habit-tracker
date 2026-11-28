@@ -19,14 +19,22 @@ pip install -r requirements.txt
 # 3. Set up your environment file
 cp .env.example .env
 
-# 4. Run the server (http://127.0.0.1:5000)
+# 4. Run the server
 flask --app app run --debug
 ```
+
+Then open http://127.0.0.1:5000 in your browser to use the app.
+
+## Frontend
+
+`static/index.html` is a single page with plain HTML, CSS and JavaScript. It lets you add habits,
+check them off and delete them. It talks to the API below using `fetch`.
 
 ## Routes
 
 | Method | Path | Does |
 |---|---|---|
+| GET | `/` | The frontend page |
 | GET | `/habits` | List habits |
 | POST | `/habits` | Create a habit |
 | GET | `/habits/<id>` | Get one habit |

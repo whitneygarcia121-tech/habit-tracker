@@ -37,6 +37,12 @@ def get_json_body():
     return data if isinstance(data, dict) else {}
 
 
+@app.get("/")
+def index():
+    """Serve the frontend page (static/index.html)."""
+    return app.send_static_file("index.html")
+
+
 @app.get("/habits")
 def list_habits():
     with get_conn() as conn:
