@@ -74,3 +74,21 @@ From PLAN.md, only what the UI needs:
 - **Decision A:** no route changes. Add `POST /speech {"voiceId"}` → `{"text", "audioData"}` (summary of habits, spoken by Polly).
 - **Decision C:** Flask-CORS for origin `http://localhost:5173` only, on `/habits*` and `/speech`. Test GET and the PATCH preflight with curl `Origin` headers.
 - **Decision B (Flask proxy):** boto3 Polly client in `us-east-2`, `standard` engine, voices Joanna/Matthew/Amy/Brian validated server-side. Credentials come from the `aws login` session, with nothing in `.env`.
+
+## Week 3 Day 3 lab: results
+
+- **Phase 1 (commit `983b707`):** CORS for `http://localhost:5173` on `/habits*` and `/speech`, plus `POST /speech`. Verified with curl:
+  - the 5173 origin gets `Access-Control-Allow-Origin`, and `https://example.com` doesn't
+  - the PATCH preflight returns 200 with allowed methods and headers
+  - `/speech` returns the summary text and an MP3 (header `ID3`)
+  - an unknown voice returns 400
+- **Phase 2:** React (Vite) in `frontend/`. It shows real habits from Flask (no mock data) with loading, error and ready states. Verified in a real browser (headless Edge): the page listed "1 of 3 done" and the three habits from PostgreSQL.
+- **Phase 3 (Decision B = Flask proxy):** the "Read aloud" button calls `POST /speech`. In the browser test, clicking it showed the summary "You have 3 habits. 1 done: Drink water. Still to do: Read 10 pages, Walk.", loaded a 6.3-second MP3 in the `<audio>` player, and showed the Download button.
+- **Skipped on purpose:** the lab's browser-SDK steps (`polyfills.js`, `VITE_AWS_*` keys). They aren't needed with the Flask proxy, and they would put AWS keys in the frontend.
+- **Lint fix:** oxlint flagged `setState` inside an effect in `AudioPlayer`. The object URL is now created in the click handler, and the old URL is released when a new clip replaces it.
+
+### Production patterns (for Week 4)
+
+- **Backend proxy** (what this app does): the browser calls Flask, and Flask calls AWS, so secrets stay on the server.
+- **IAM roles** when Flask runs on AWS (EC2/ECS): no keys at all. The Week 2 `infra/` EC2 role would need `polly:SynthesizeSpeech` added.
+- **Amazon Cognito** identity pools, if a browser ever must call AWS directly: temporary, limited credentials instead of keys.

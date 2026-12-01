@@ -30,8 +30,31 @@ Then open http://127.0.0.1:8000 for the plain HTML page, or run the React app (s
 
 ## Frontend
 
-`static/index.html` is a single page with plain HTML, CSS and JavaScript. It lets you add habits,
-check them off and delete them. It talks to the API below using `fetch`.
+### React app (`frontend/`, Week 3)
+
+A React (Vite) UI that lists, adds, checks off and deletes habits through the Flask API, and has a **Read my habits aloud** button (voice picker, audio player, MP3 download).
+
+```bash
+# with Flask running on port 8000 (see Setup)
+cd frontend
+cp .env.example .env      # VITE_API_BASE_URL=http://localhost:8000
+npm install
+npm run dev               # http://localhost:5173
+```
+
+| File | Role |
+|---|---|
+| `src/services/api.js` | `fetch` calls to `/habits` |
+| `src/services/pollyService.js` | Thin client for `POST /speech` (Flask calls Polly) |
+| `src/utils/audioUtils.js` | base64 → MP3 Blob, download helper |
+| `src/components/AudioPlayer.jsx` | `<audio>` player and Download button |
+| `src/App.jsx` | Habit list and read-aloud UI with loading, error and ready states |
+
+The request path is: **browser (5173) → Flask (8000) → PostgreSQL**, and for read-aloud, **Flask → Amazon Polly**. AWS credentials never reach the browser.
+
+### Plain HTML page
+
+`static/index.html` is the original single page with plain HTML, CSS and JavaScript, served by Flask at `/`. It stays until the React UI fully replaces it.
 
 ## Routes
 

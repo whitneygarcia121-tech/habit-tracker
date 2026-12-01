@@ -1,0 +1,177 @@
+:root {
+  --text: #3f3a46;
+  --text-h: #111014;
+  --muted: #6b6375;
+  --bg: #ffffff;
+  --surface: #f7f7f9;
+  --border: #e4e3e8;
+  --accent: #0f766e;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+
+  font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #cfd1d8;
+    --text-h: #f4f4f6;
+    --muted: #9ca3af;
+    --bg: #15161b;
+    --surface: #1e1f26;
+    --border: #2e303a;
+    --accent: #2dd4bf;
+    --on-accent: #0b1513;
+    --danger: #f87171;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+h1,
+h2 {
+  color: var(--text-h);
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-size: 30px;
+}
+
+h2 {
+  font-size: 19px;
+}
+
+p {
+  margin: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger);
+  margin-top: 12px;
+}
+
+input[type='text'],
+select {
+  font: inherit;
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 8px;
+  padding: 9px 16px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--accent);
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.add-form,
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.add-form input {
+  flex: 1 1 220px;
+}
+
+.habit-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.habit-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.habit-list .name {
+  flex: 1;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.habit-list li.done .name {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.summary {
+  margin-top: 14px;
+  font-style: italic;
+}
+
+.player {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.player audio {
+  flex: 1 1 260px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
