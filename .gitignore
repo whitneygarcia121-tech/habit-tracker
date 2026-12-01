@@ -2,3 +2,15 @@
 __pycache__/
 *.pyc
 .env
+
+# Local leftover clone of this repo (has its own .env)
+habit-tracker/
+
+# Terraform: state files contain the database password, never commit them
+infra/.terraform/
+infra/build/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+infra/tfplan
