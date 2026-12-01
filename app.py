@@ -43,6 +43,17 @@ def index():
     return app.send_static_file("index.html")
 
 
+@app.get("/health")
+def health():
+    """Report whether the app is running and can reach the database."""
+    try:
+        with get_conn() as conn:
+            conn.execute("SELECT 1")
+    except psycopg.Error:
+        return jsonify({"status": "error", "database": "unreachable"}), 503
+    return jsonify({"status": "ok"})
+
+
 @app.get("/habits")
 def list_habits():
     with get_conn() as conn:

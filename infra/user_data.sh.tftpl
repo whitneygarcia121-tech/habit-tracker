@@ -1,0 +1,102 @@
+#!/bin/bash
+# Startup script for the habit tracker web server (runs once, as root, on first boot).
+# Terraform fills in the values written like this: ${region}
+# Log: /var/log/cloud-init-output.log on the server.
+set -euxo pipefail
+
+REGION="${region}"
+APP_DIR=/opt/habit-tracker
+
+# 1. Install Python 3.12 and nginx. (The AWS CLI is already on Amazon Linux.)
+dnf install -y python3.12 python3.12-pip nginx unzip
+
+# 2. A dedicated user with no login, so the app doesn't run as root.
+useradd --system --home-dir "$APP_DIR" --shell /sbin/nologin habitapp
+
+# 3. Download and unpack the app.
+mkdir -p "$APP_DIR/app"
+aws s3 cp "s3://${bucket}/${app_key}" /tmp/app.zip --region "$REGION"
+unzip -o /tmp/app.zip -d "$APP_DIR/app"
+rm /tmp/app.zip
+
+# 4. Python virtual environment with the app's packages.
+python3.12 -m venv "$APP_DIR/venv"
+"$APP_DIR/venv/bin/pip" install --upgrade pip
+"$APP_DIR/venv/bin/pip" install -r "$APP_DIR/app/requirements.txt"
+chown -R habitapp:habitapp "$APP_DIR"
+
+# 5. Read the database URL from Parameter Store into a root-only file.
+#    systemd reads this file and passes DATABASE_URL to the app.
+DATABASE_URL=$(aws ssm get-parameter --name "${db_url_param}" --with-decryption \
+  --query Parameter.Value --output text --region "$REGION")
+umask 077
+echo "DATABASE_URL=$DATABASE_URL" > /etc/habit-tracker.env
+umask 022
+
+# 6. Create the habits table (schema.sql is safe to run more than once).
+#    Uses psycopg from the venv, so no separate psql install is needed.
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  if DATABASE_URL="$DATABASE_URL" "$APP_DIR/venv/bin/python" -c '
+import os, psycopg
+with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+    conn.execute(open("/opt/habit-tracker/app/schema.sql").read())
+'; then
+    break
+  fi
+  echo "Database not ready (attempt $attempt), retrying in 15s..."
+  sleep 15
+done
+unset DATABASE_URL
+
+# 7. Run gunicorn as a service that starts on boot and restarts if it crashes.
+cat > /etc/systemd/system/habit-tracker.service <<'UNIT'
+[Unit]
+Description=Habit tracker (gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=habitapp
+Group=habitapp
+WorkingDirectory=/opt/habit-tracker/app
+EnvironmentFile=/etc/habit-tracker.env
+ExecStart=/opt/habit-tracker/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+# 8. nginx listens on port 80 and passes requests to gunicorn.
+cat > /etc/nginx/nginx.conf <<'NGINX'
+user nginx;
+worker_processes auto;
+error_log /var/log/nginx/error.log;
+pid /run/nginx.pid;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    access_log /var/log/nginx/access.log;
+    server_tokens off;
+
+    server {
+        listen 80 default_server;
+        client_max_body_size 1m;
+
+        location / {
+            proxy_pass http://127.0.0.1:8000;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+}
+NGINX
+
+systemctl daemon-reload
+systemctl enable --now habit-tracker
+systemctl enable --now nginx
+echo "habit-tracker startup finished"
