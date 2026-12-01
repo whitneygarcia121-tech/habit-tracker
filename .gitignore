@@ -14,3 +14,4 @@ infra/build/
 *.tfvars
 crash.log
 infra/tfplan
+*.tfplan
