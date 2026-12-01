@@ -2,3 +2,6 @@ Flask>=3.0
 psycopg[binary]>=3.2
 python-dotenv>=1.0
 gunicorn>=23.0
+flask-cors>=5.0
+# [crt] adds support for credentials from `aws login`
+boto3[crt]>=1.40

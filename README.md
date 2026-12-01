@@ -19,11 +19,14 @@ pip install -r requirements.txt
 # 3. Set up your environment file
 cp .env.example .env
 
-# 4. Run the server
-flask --app app run --debug
+# 4. Sign in to AWS (needed for POST /speech, which uses Amazon Polly)
+aws login
+
+# 5. Run the server on port 8000 (the React app expects this port)
+flask --app app run --debug --port 8000
 ```
 
-Then open http://127.0.0.1:5000 in your browser to use the app.
+Then open http://127.0.0.1:8000 for the plain HTML page, or run the React app (see `frontend/`).
 
 ## Frontend
 
@@ -41,6 +44,11 @@ check them off and delete them. It talks to the API below using `fetch`.
 | GET | `/habits/<id>` | Get one habit |
 | PATCH | `/habits/<id>` | Update a habit's `name` and/or `done` |
 | DELETE | `/habits/<id>` | Delete a habit |
+| POST | `/speech` | `{"voiceId": "Joanna"}` → `{"text", "audioData"}`: Polly reads a summary of your habits (base64 MP3). Voices: Joanna, Matthew, Amy, Brian |
+
+**CORS:** `/habits*` and `/speech` allow browser calls from `http://localhost:5173` (the React dev server) only. Change it with `CORS_ORIGINS` in `.env` (comma-separated).
+
+**Polly:** runs in `us-east-2` with the `standard` engine, using your `aws login` session. No AWS keys go in `.env` or the frontend.
 
 ## Try it with curl
 
